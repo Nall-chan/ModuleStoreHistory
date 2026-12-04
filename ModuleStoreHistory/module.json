@@ -1,0 +1,12 @@
+{
+    "id": "{F08A9EFA-756F-4CEA-9ED5-76F800DD8E8D}",
+    "name": "Module Store History",
+    "type": 3,
+    "vendor": "",
+    "aliases": [],
+    "parentRequirements": [],
+    "childRequirements": [],
+    "implemented": [],
+    "prefix": "MSH",
+    "url": "https://github.com/Nall-chan/ModuleStoreHistory/blob/master/ModuleStoreHistory"
+}

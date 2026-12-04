@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/11.5/phpunit.xsd">
+    <testsuites>
+        <testsuite name="ModuleStoreHistory">
+            <file>LibraryTest.php</file>
+            <file>StoreClientTest.php</file>
+            <file>ModuleStoreHistoryTest.php</file>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory suffix=".php">../ModuleStoreHistory</directory>
+            <file>../libs/ModuleStoreHistoryConstants.php</file>
+            <file>../libs/StoreClient.php</file>
+        </include>
+    </source>
+    <php>
+        <const name="PHPUNIT_TESTSUITE" value="true"/>
+    </php>
+</phpunit>

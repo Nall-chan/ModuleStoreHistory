@@ -1,0 +1,42 @@
+{
+    "translations": {
+        "de": {
+            "Module Store History": "Module Store Downloadstatistik",
+            "MCP token of the Module Store account": "MCP-Token des Module-Store-Accounts",
+            "Create token in the personal area": "Token im persönlichen Bereich erzeugen",
+            "Account (optional)": "Account (optional)",
+            "Login of a managed account. Empty = account of the token.": "Login eines verwalteten Accounts. Leer = Account des Tokens.",
+            "Query interval": "Abrufintervall",
+            "hours": "Stunden",
+            "0 = no automatic query. 24 = once a day.": "0 = kein automatischer Abruf. 24 = einmal täglich.",
+            "Create variables for the downloads of the last 30 days": "Variablen für die Downloads der letzten 30 Tage anlegen",
+            "Enable logging automatically for new variables": "Für neue Variablen automatisch die Archivierung einschalten",
+            "Total downloads are logged as counter, downloads of the last 30 days with standard aggregation.": "Downloads gesamt werden als Zähler archiviert, Downloads der letzten 30 Tage mit Standard-Aggregation.",
+            "Update": "Aktualisieren",
+            "Enable logging for all variables": "Archivierung für alle Variablen einschalten",
+            "Logging is enabled for all variables of this instance that are not logged yet. The variables for the total downloads are logged as counter. Continue?": "Die Archivierung wird für alle Variablen dieser Instanz eingeschaltet, die noch nicht archiviert werden. Die Variablen der Downloads gesamt werden als Zähler archiviert. Fortfahren?",
+            "Donations in support of the author are accepted here:": "Schenkungen als Unterstützung für den Autor werden hier akzeptiert:",
+            "Download statistics are queried.": "Downloadstatistik wird abgerufen.",
+            "No MCP token configured.": "Kein MCP-Token eingetragen.",
+            "The Module Store rejected the MCP token. Please enter a new token.": "Der Module Store hat das MCP-Token abgelehnt. Bitte ein neues Token eintragen.",
+            "The Module Store rejected the MCP token.": "Der Module Store hat das MCP-Token abgelehnt.",
+            "Connection to the Module Store failed.": "Verbindung zum Module Store fehlgeschlagen.",
+            "The Module Store reported an error.": "Der Module Store meldet einen Fehler.",
+            "The Module Store returned unexpected data.": "Der Module Store hat unerwartete Daten geliefert.",
+            "No archive instance found.": "Keine Archiv-Instanz gefunden.",
+            "Invalid Ident": "Ungültiger Ident",
+            "Today": "Heute",
+            "7 days": "7 Tage",
+            "30 days": "30 Tage",
+            "30 days (Store)": "30 Tage (Store)",
+            "Total": "Gesamt",
+            "Downloads per day": "Downloads je Tag",
+            "All modules": "Alle Module",
+            "No data yet.": "Noch keine Daten.",
+            "Downloads total (all modules)": "Downloads gesamt (alle Module)",
+            "Downloads last 30 days (all modules)": "Downloads letzte 30 Tage (alle Module)",
+            "%s: downloads total": "%s: Downloads gesamt",
+            "%s: downloads last 30 days": "%s: Downloads letzte 30 Tage"
+        }
+    }
+}

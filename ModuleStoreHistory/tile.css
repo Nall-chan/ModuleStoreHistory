@@ -1,0 +1,57 @@
+/* Module Store History – Instanz-Kachel.
+   Farben nur aus dem Design der Kachel-Visualisierung (CSS-Variablen der Visu), Abstufungen per color-mix().
+   Die Rückfallwerte gelten nur ohne Visu (z.B. Vorschau im Browser).
+   Größenstufen setzt tile.js als Klasse an #app: size-mini, size-compact, size-wide. */
+:root {
+  --accent: var(--accent-color, #00cdab);
+  --on-accent: var(--on-accent-color, #fff);
+  --text: var(--content-color, #1d1d1f);
+  --chart: var(--chart-color, var(--accent));
+  --muted: color-mix(in srgb, var(--text) 60%, transparent);
+  --surface: color-mix(in srgb, var(--text) 7%, transparent);
+  --line: color-mix(in srgb, var(--text) 18%, transparent);
+  /* Platz für den Maximieren-Pfeil oben rechts (0, wenn die Kachel eine Überschrift hat; tile.js) */
+  --corner: 34px;
+}
+html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+body { box-sizing: border-box; padding-top: var(--title-space, 0px); font: 14px/1.35 Poppins, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: var(--text); }
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.app { height: 100%; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 12px; }
+.empty { flex: 1; display: grid; place-items: center; padding: 16px; text-align: center; color: var(--muted); }
+
+/* Kopfzeile: Auswahl des Zeitraums und Summe, rechts Platz für den Maximieren-Pfeil der Visu */
+.head { flex: none; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-right: var(--corner); }
+.chip { border: 0; font: inherit; font-size: 12px; color: inherit; padding: 3px 10px; border-radius: 999px; background: var(--surface); cursor: pointer; white-space: nowrap; }
+.chip.on { background: var(--accent); color: var(--on-accent); }
+.sum { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; }
+.sum b { font-weight: 500; color: var(--text); }
+
+/* Verlauf: Balken je Tag */
+.chart { flex: 0 0 34%; min-height: 90px; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px 4px; background: color-mix(in srgb, var(--text) 4%, transparent); }
+.chart .title { flex: none; display: flex; gap: 8px; font-size: 12px; color: var(--muted); }
+.chart .title .name { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chart .title .max { margin-left: auto; white-space: nowrap; }
+.chart svg { flex: 1; min-height: 0; width: 100%; display: block; }
+.chart rect { fill: var(--chart); }
+.chart rect.zero { fill: var(--line); }
+.chart .axis { flex: none; display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+
+/* Rangliste */
+.list { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 3px; }
+.row { position: relative; flex: none; display: flex; align-items: center; gap: 8px; min-height: 26px; padding: 2px 8px; border-radius: 8px; background: var(--surface); font-size: 13px; cursor: pointer; overflow: hidden; }
+.row i { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--chart) 28%, transparent); pointer-events: none; }
+.row span { position: relative; }
+.row .rank { flex: none; width: 1.6em; text-align: right; color: var(--muted); font-size: 12px; }
+.row .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .val { flex: none; white-space: nowrap; }
+.row.sel { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* 3×2: kleinere Schrift */
+.size-compact { gap: 6px; padding: 6px 10px 10px; }
+.size-compact .row { min-height: 22px; font-size: 12px; }
+.size-compact .row .rank { display: none; }
+
+/* 1×1: nur Summe und Zeitraum, ein Tipp wechselt den Zeitraum */
+.size-mini { padding: 6px 4px; gap: 2px; align-items: center; justify-content: center; text-align: center; cursor: pointer; }
+.size-mini .big { font-size: clamp(18px, 26vmin, 44px); font-weight: 300; line-height: 1.1; }
+.size-mini .label { font-size: 11px; color: var(--muted); }
