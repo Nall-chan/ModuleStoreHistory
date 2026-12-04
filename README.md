@@ -65,7 +65,9 @@ Je Account ist ein Token hinterlegt. Wird ein neues Token erzeugt, muss es über
 
 ## 3. Software-Installation
 
-Über den Module Store der Konsole die Library `Module Store History` suchen und hinzufügen.  
+Über den Module Store der Konsole das Modul `Module Store Downloadstatistik` suchen und hinzufügen.  
+
+![Module Store](imgs/install.png)  
 
 ## 4. Enthaltene Module
 
