@@ -50,7 +50,11 @@ Dieses Modul ist Bestandteil der [Module Store History Library](../README.md#3-s
 
 Das Modul ist im Dialog „Instanz hinzufügen“ über den Schnellfilter „Module Store“ zu finden.  
 
+![Instanz hinzufügen](../imgs/create.png)  
+
 Wie das MCP-Token erzeugt wird, beschreibt die [Library](../README.md#zur-integration).  
+
+![Konfiguration](imgs/config.png)  
 
 Ohne MCP-Token ist die Instanz inaktiv. Nach dem Eintragen des Tokens erfolgt der erste Abruf wenige Sekunden nach dem Übernehmen, danach im eingestellten Intervall. Der Rhythmus bleibt über einen Neustart von Symcon erhalten, ein in der Zwischenzeit fälliger Abruf wird nachgeholt.  
 
@@ -111,6 +115,14 @@ Die Instanz hat eine eigene Kachel. Ob sie oder die Liste der Statusvariablen er
 - **Rangliste:** alle Module, sortiert nach den Downloads im gewählten Zeitraum, oben rechts die Summe.  
 - **Verlauf:** Downloads je Tag der letzten 30 Tage aus dem Archiv (ab der Kachelgröße 5 × 4 und maximiert). Ein Klick auf ein Modul der Rangliste zeigt nur dessen Verlauf, ein weiterer Klick wieder alle Module.  
 - In kleinen Kacheln wechselt ein Klick auf den Zeitraum zum nächsten. Die Kachel 1 × 1 zeigt nur die Summe.  
+
+|               Maximiert               |                    7 × 4                    |
+| :-----------------------------------: | :-----------------------------------------: |
+| ![Maximiert](imgs/tile_maximized.png) | ![Kachel 7 × 4](imgs/tile_instance_7x4.png) |
+
+|                    3 × 2                    |                    1 × 1                    |
+| :-----------------------------------------: | :-----------------------------------------: |
+| ![Kachel 3 × 2](imgs/tile_instance_3x2.png) | ![Kachel 1 × 1](imgs/tile_instance_1x1.png) |
 
 Ein Download zählt für den Tag, an dem der Abruf ihn zum ersten Mal sieht. Bei einem Abruf pro Tag enthält „Heute“ also die Downloads seit dem Abruf des Vortags.  
 

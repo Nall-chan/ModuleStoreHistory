@@ -1,5 +1,5 @@
 /* Module Store History – Instanz-Kachel (HTML-SDK).
-   Größenstufen: mini (1×1) Summe des gewählten Zeitraums, compact (3×2) Rangliste, wide (ab 5×3, maximiert) Verlauf und Rangliste.
+   Größenstufen: mini (1×1) Summe des gewählten Zeitraums, compact (3×2) Rangliste, wide (ab 5×4, maximiert) Verlauf und Rangliste.
    Daten: data.days (Datum je Tag, ältester zuerst), data.logged (Archivdaten vorhanden), data.monthly (Store-Wert der letzten
    30 Tage vorhanden), data.modules [{name, total, monthly, d: Downloads je Tag}]. */
 (function () {
@@ -148,7 +148,7 @@
   } catch (e) { /* ohne Angabe: kein Titel */ }
 
   // Größenstufe nach der Größe der Kachel; neu gezeichnet wird nur beim Wechsel der Stufe
-  const stage = (w, h) => (w < 250 || h < 160) ? 'mini' : (w >= 480 && h >= 380) ? 'wide' : 'compact';
+  const stage = (w, h) => (w < 250 || h < 160) ? 'mini' : (w >= 460 && h >= 360) ? 'wide' : 'compact';
   new ResizeObserver(() => {
     const s = stage(window.innerWidth, window.innerHeight);
     if (s !== size) {

@@ -26,8 +26,8 @@ body { box-sizing: border-box; padding-top: var(--title-space, 0px); font: 14px/
 .sum { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .sum b { font-weight: 500; color: var(--text); }
 
-/* Verlauf: Balken je Tag */
-.chart { flex: 0 0 34%; min-height: 90px; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px 4px; background: color-mix(in srgb, var(--text) 4%, transparent); }
+/* Verlauf: Balken je Tag. Die Höhe ist begrenzt, damit die Rangliste maximiert den Platz bekommt. */
+.chart { flex: 0 0 34%; min-height: 90px; max-height: 320px; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--line); border-radius: 12px; padding: 6px 10px 4px; background: color-mix(in srgb, var(--text) 4%, transparent); }
 .chart .title { flex: none; display: flex; gap: 8px; font-size: 12px; color: var(--muted); }
 .chart .title .name { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chart .title .max { margin-left: auto; white-space: nowrap; }
