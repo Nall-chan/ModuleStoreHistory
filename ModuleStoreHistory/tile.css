@@ -34,6 +34,10 @@ body { box-sizing: border-box; padding-top: var(--title-space, 0px); font: 14px/
 .chart svg { flex: 1; min-height: 0; width: 100%; display: block; }
 .chart rect { fill: var(--chart); }
 .chart rect.zero { fill: var(--line); }
+/* Tagesauswahl: klickbar ist die ganze Spalte, der gewählte Tag bleibt kräftig */
+.chart rect.hit { fill: transparent; pointer-events: all; cursor: pointer; }
+.chart.picked rect:not(.hit):not(.sel) { opacity: 0.4; }
+.chart rect.zero.sel { fill: var(--chart); }
 .chart .axis { flex: none; display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
 
 /* Rangliste */

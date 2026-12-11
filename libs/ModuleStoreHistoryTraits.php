@@ -11,7 +11,7 @@ declare(strict_types=1);
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
  *
- * @version       1.00
+ * @version       1.01
  *
  * Lädt die Konstanten, den Store-Client und die Helper-Klassen in den Namespace ModuleStoreHistory.
  */

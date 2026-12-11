@@ -32,7 +32,8 @@ Fragt regelmäßig die Downloadzahlen aller Module eines Module-Store-Accounts a
 
 - Downloads insgesamt und auf Wunsch die Downloads der letzten 30 Tage für jedes Modul des Accounts.  
 - Summen über alle Module.  
-- Abruf in einem einstellbaren Intervall (Standard: einmal täglich) oder per Button bzw. PHP-Befehl.  
+- Abruf in einem einstellbaren Intervall (Standard: alle 3 Stunden) oder per Button bzw. PHP-Befehl.  
+- Zusätzlicher Abruf kurz vor Mitternacht, damit das Archiv den letzten Stand des Tages erhält.  
 - Neue Module des Accounts erhalten beim nächsten Abruf automatisch ihre Variablen.  
 - Auf Wunsch automatische Archivierung aller neu angelegten Variablen.  
 - Eigene Kachel für die Kachel-Visualisierung mit Rangliste der Module und Verlauf der Downloads je Tag.  
@@ -58,11 +59,13 @@ Wie das MCP-Token erzeugt wird, beschreibt die [Library](../README.md#zur-integr
 
 Ohne MCP-Token ist die Instanz inaktiv. Nach dem Eintragen des Tokens erfolgt der erste Abruf wenige Sekunden nach dem Übernehmen, danach im eingestellten Intervall. Der Rhythmus bleibt über einen Neustart von Symcon erhalten, ein in der Zwischenzeit fälliger Abruf wird nachgeholt.  
 
+Zusätzlich zum Intervall erfolgt jeden Tag ein Abruf zwischen 23:55 und 23:57 Uhr (zufällig verteilt). So enthält das Archiv den letzten Stand des Tages und die Downloads je Tag entsprechen nahezu dem Kalendertag. Ohne automatischen Abruf (Intervall `0`) entfällt auch dieser Abruf.  
+
 |                    Eigenschaft                    |       Name       |   Typ   | Standardwert |                                    Beschreibung                                     |
 | :-----------------------------------------------: | :--------------: | :-----: | :----------: | :---------------------------------------------------------------------------------: |
 |        MCP-Token des Module-Store-Accounts        |      Token       | string  |              | MCP-Token, wird verdeckt gespeichert. Der Button „Token im persönlichen Bereich erzeugen“ daneben öffnet die Seite, auf der es erzeugt wird |
 |                Account (optional)                 |     Account      | string  |              |      Login eines verwalteten Accounts, leer = Account, zu dem das Token gehört      |
-|                  Abrufintervall                   |     Interval     | integer |      24      |                  Intervall in Stunden, `0` = kein automatischer Abruf               |
+|                  Abrufintervall                   |     Interval     | integer |      3       |                  Intervall in Stunden, `0` = kein automatischer Abruf               |
 | Variablen für die Downloads der letzten 30 Tage anlegen | MonthlyVariables | boolean |    false     | `true`: zusätzlich werden die Variablen „Downloads letzte 30 Tage“ angelegt und geschrieben |
 | Für neue Variablen automatisch die Archivierung einschalten | AutoLogging | boolean |    false     | `true`: jede neu angelegte Variable wird archiviert („Downloads gesamt“ als Zähler, „Downloads letzte 30 Tage“ mit Standard-Aggregation) |
 
@@ -111,9 +114,9 @@ Alle Variablen sind vom Typ Integer. `<Bundle>` ist die Bundle-ID des Moduls, al
 
 Die Instanz hat eine eigene Kachel. Ob sie oder die Liste der Statusvariablen erscheint, wird in der Kachel-Visualisierung eingestellt.  
 
-- **Zeitraum:** „Heute“, „7 Tage“ und „30 Tage“ zeigen die Downloads aus dem Archiv und erscheinen nur, wenn die Variablen „Downloads gesamt“ archiviert werden. „30 Tage (Store)“ zeigt den Wert des Module Store und erscheint nur mit der Einstellung „Variablen für die Downloads der letzten 30 Tage anlegen“. „Gesamt“ zeigt die Downloads insgesamt.  
+- **Zeitraum:** „Heute“, „Gestern“, „7 Tage“ und „30 Tage“ zeigen die Downloads aus dem Archiv und erscheinen nur, wenn die Variablen „Downloads gesamt“ archiviert werden. „30 Tage (Store)“ zeigt den Wert des Module Store und erscheint nur mit der Einstellung „Variablen für die Downloads der letzten 30 Tage anlegen“. „Gesamt“ zeigt die Downloads insgesamt.  
 - **Rangliste:** alle Module, sortiert nach den Downloads im gewählten Zeitraum, oben rechts die Summe.  
-- **Verlauf:** Downloads je Tag der letzten 30 Tage aus dem Archiv (ab der Kachelgröße 5 × 4 und maximiert). Ein Klick auf ein Modul der Rangliste zeigt nur dessen Verlauf, ein weiterer Klick wieder alle Module.  
+- **Verlauf:** Downloads je Tag der letzten 30 Tage aus dem Archiv (ab der Kachelgröße 5 × 4 und maximiert). Ein Klick auf ein Modul der Rangliste zeigt nur dessen Verlauf, ein weiterer Klick wieder alle Module. Ein Klick auf einen Tag des Verlaufs zeigt in der Rangliste die Downloads dieses Tages, ein weiterer Klick auf den Tag oder auf einen Zeitraum hebt die Auswahl auf.  
 - In kleinen Kacheln wechselt ein Klick auf den Zeitraum zum nächsten. Die Kachel 1 × 1 zeigt nur die Summe.  
 
 |               Maximiert               |                    7 × 4                    |
@@ -124,7 +127,7 @@ Die Instanz hat eine eigene Kachel. Ob sie oder die Liste der Statusvariablen er
 | :-----------------------------------------: | :-----------------------------------------: |
 | ![Kachel 3 × 2](imgs/tile_instance_3x2.png) | ![Kachel 1 × 1](imgs/tile_instance_1x1.png) |
 
-Ein Download zählt für den Tag, an dem der Abruf ihn zum ersten Mal sieht. Bei einem Abruf pro Tag enthält „Heute“ also die Downloads seit dem Abruf des Vortags.  
+Ein Download zählt für den Tag, an dem der Abruf ihn zum ersten Mal sieht. „Heute“ wächst deshalb mit jedem Abruf des Tages. Downloads nach dem Abruf kurz vor Mitternacht zählen zum Folgetag.  
 
 ### WebFront Visualisierung
 

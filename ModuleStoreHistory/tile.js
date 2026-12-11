@@ -1,5 +1,6 @@
 /* Module Store History – Instanz-Kachel (HTML-SDK).
-   Größenstufen: mini (1×1) Summe des gewählten Zeitraums, compact (3×2) Rangliste, wide (ab 5×4, maximiert) Verlauf und Rangliste.
+   Größenstufen: mini (1×1) Summe des gewählten Zeitraums, compact (3×2) Rangliste, wide (ab 5×4, maximiert) Verlauf und Rangliste;
+   ein Klick auf einen Tag des Verlaufs zeigt in der Rangliste nur diesen Tag.
    Daten: data.days (Datum je Tag, ältester zuerst), data.logged (Archivdaten vorhanden), data.monthly (Store-Wert der letzten
    30 Tage vorhanden), data.modules [{name, total, monthly, d: Downloads je Tag}]. */
 (function () {
@@ -24,6 +25,7 @@
   let ready = false;
   let mode = null;      // gewählter Zeitraum
   let selected = null;  // Name des im Verlauf gezeigten Moduls, null = alle
+  let selectedDay = null; // Datum des im Verlauf gewählten Tages (Rangliste zeigt dann nur ihn), null = Zeitraum
 
   // Übersetzung über translate() der Visu (locale.json des Moduls), ohne Visu die Texte der Instanz
   const T = key => {
@@ -47,6 +49,7 @@
   // Zeiträume: Die Werte aus dem Archiv gibt es nur mit archivierten Variablen, den Store-Wert nur mit den Variablen dafür.
   const MODES = [
     { id: 'd1', label: () => T('Today'), need: 'logged', value: m => lastSum(m.d, 1) },
+    { id: 'd1b', label: () => T('Yesterday'), need: 'logged', value: m => (m.d || []).slice(-2, -1)[0] || 0 },
     { id: 'd7', label: () => T('7 days'), need: 'logged', value: m => lastSum(m.d, 7) },
     { id: 'd30', label: () => T('30 days'), need: 'logged', value: m => lastSum(m.d, 30) },
     { id: 'monthly', label: () => T('30 days (Store)'), need: 'monthly', value: m => m.monthly || 0 },
@@ -66,6 +69,7 @@
   }
   function setMode(id) {
     mode = id;
+    selectedDay = null;
     try { localStorage.setItem(storeKey, id); } catch (e) { /* kein Speicher */ }
     draw();
   }
@@ -74,8 +78,15 @@
     setMode(list[(list.findIndex(m => m.id === mode) + 1) % list.length].id);
   }
 
-  // Verlauf: Balken je Tag, für alle Module oder das gewählte Modul
+  // Index des gewählten Tages; nur mit Verlauf (große Kachel, Archivdaten), sonst -1
+  function dayIndex() {
+    if (selectedDay === null || size !== 'wide' || !data.logged) return -1;
+    return (data.days || []).indexOf(selectedDay);
+  }
+
+  // Verlauf: Balken je Tag, für alle Module oder das gewählte Modul. Klickbar ist die ganze Spalte eines Tages.
   function chart(modules) {
+    const picked = dayIndex();
     const days = data.days || [];
     const shown = modules.filter(m => selected === null || m.name === selected);
     const series = days.map((d, i) => shown.reduce((a, m) => a + ((m.d || [])[i] || 0), 0));
@@ -83,10 +94,12 @@
     const width = 100 / Math.max(1, days.length);
     const bars = series.map((v, i) => {
       const h = v > 0 ? Math.max(2, 100 * v / max) : 1;
-      return '<rect' + (v > 0 ? '' : ' class="zero"') + ' x="' + (i * width + width * 0.12).toFixed(2) + '" y="' + (100 - h).toFixed(2) + '" width="' + (width * 0.76).toFixed(2) +
-        '" height="' + h.toFixed(2) + '"><title>' + esc(day(days[i]) + ': ' + num(v)) + '</title></rect>';
+      const cls = (v > 0 ? '' : 'zero') + (i === picked ? ' sel' : '');
+      return '<rect' + (cls.trim() ? ' class="' + cls.trim() + '"' : '') + ' x="' + (i * width + width * 0.12).toFixed(2) + '" y="' + (100 - h).toFixed(2) + '" width="' + (width * 0.76).toFixed(2) +
+        '" height="' + h.toFixed(2) + '"></rect><rect class="hit" data-day="' + esc(days[i]) + '" x="' + (i * width).toFixed(2) + '" y="0" width="' + width.toFixed(2) +
+        '" height="100"><title>' + esc(day(days[i]) + ': ' + num(v)) + '</title></rect>';
     }).join('');
-    return '<div class="chart"><div class="title"><span>' + esc(T('Downloads per day')) + '</span><span class="name">' + esc(selected === null ? T('All modules') : selected) +
+    return '<div class="chart' + (picked >= 0 ? ' picked' : '') + '"><div class="title"><span>' + esc(T('Downloads per day')) + '</span><span class="name">' + esc(selected === null ? T('All modules') : selected) +
       '</span><span class="max">max. ' + esc(num(max)) + '</span></div><svg viewBox="0 0 100 100" preserveAspectRatio="none">' + bars +
       '</svg><div class="axis"><span>' + esc(days.length ? day(days[0]) : '') + '</span><span>' + esc(days.length ? day(days[days.length - 1]) : '') + '</span></div></div>';
   }
@@ -95,14 +108,17 @@
     const modules = data.modules || [];
     if (!modules.length) return '<div class="empty">' + esc(T('No data yet.')) + '</div>';
     const current = currentMode();
-    const ranked = modules.map(m => ({ m: m, v: current.value(m) })).sort((a, b) => b.v - a.v || a.m.name.localeCompare(b.m.name));
+    const picked = dayIndex();
+    const value = picked >= 0 ? m => (m.d || [])[picked] || 0 : current.value;
+    const ranked = modules.map(m => ({ m: m, v: value(m) })).sort((a, b) => b.v - a.v || a.m.name.localeCompare(b.m.name));
     const sum = ranked.reduce((a, r) => a + r.v, 0);
 
     if (size === 'mini') {
       return '<div class="big">' + esc(num(sum)) + '</div><div class="label">' + esc(current.label()) + '</div>';
     }
     const chips = size === 'wide'
-      ? modes().map(m => '<button class="chip' + (m.id === current.id ? ' on' : '') + '" data-mode="' + m.id + '">' + esc(m.label()) + '</button>').join('')
+      ? modes().map(m => '<button class="chip' + (picked < 0 && m.id === current.id ? ' on' : '') + '" data-mode="' + m.id + '">' + esc(m.label()) + '</button>').join('') +
+        (picked >= 0 ? '<button class="chip on" data-mode="' + current.id + '">' + esc(day(data.days[picked])) + ' ✕</button>' : '')
       : '<button class="chip on" data-next="1">' + esc(current.label()) + '</button>';
     const max = Math.max(1, ranked.length ? ranked[0].v : 1);
     const rows = ranked.map((r, i) => '<div class="row' + (r.m.name === selected ? ' sel' : '') + '" data-name="' + esc(r.m.name) + '"><i style="width:' + (100 * r.v / max).toFixed(1) +
@@ -131,6 +147,12 @@
     const chip = event.target.closest('[data-mode]');
     if (chip) return setMode(chip.dataset.mode);
     if (event.target.closest('[data-next]') || size === 'mini') return nextMode();
+    const bar = event.target.closest('[data-day]');
+    if (bar) {
+      const key = bar.getAttribute('data-day');
+      selectedDay = selectedDay === key ? null : key;
+      return draw();
+    }
     const row = event.target.closest('.row');
     if (row) {
       selected = selected === row.dataset.name ? null : row.dataset.name;

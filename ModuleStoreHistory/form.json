@@ -36,7 +36,7 @@
         },
         {
             "type": "Label",
-            "caption": "0 = no automatic query. 24 = once a day."
+            "caption": "0 = no automatic query. In addition, a query takes place shortly before midnight."
         },
         {
             "name": "MonthlyVariables",

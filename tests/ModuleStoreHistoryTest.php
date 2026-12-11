@@ -6,6 +6,7 @@ include_once __DIR__ . '/stubs/autoload.php';
 include_once __DIR__ . '/StoreClientTest.php';
 
 use ModuleStoreHistory\StoreClient;
+use ModuleStoreHistory\Timer;
 use ModuleStoreHistory\Variables;
 use PHPUnit\Framework\TestCase;
 
@@ -43,7 +44,7 @@ class ModuleStoreHistoryTest extends TestCase
         $Iid = IPS_CreateInstance(self::ModuleID);
         $this->assertSame(IS_INACTIVE, IPS_GetInstance($Iid)['InstanceStatus']);
         $this->assertSame(0, $this->GetTimerInterval($Iid));
-        $this->assertSame(24, IPS_GetProperty($Iid, 'Interval'));
+        $this->assertSame(3, IPS_GetProperty($Iid, 'Interval'));
         $this->assertFalse(IPS_GetProperty($Iid, 'MonthlyVariables'));
         // Vor dem ersten Abruf gibt es keine Variablen.
         $this->assertCount(0, IPS_GetChildrenIDs($Iid));
@@ -86,9 +87,28 @@ class ModuleStoreHistoryTest extends TestCase
         $this->assertSame($Intf->Translate(Variables::NameSumTotal), IPS_GetName(IPS_GetObjectIDByIdent('Total', $Iid)));
 
         // Nach dem Abruf läuft der Timer im eingestellten Intervall, der nächste Start richtet sich nach dem letzten Abruf.
-        $this->assertSame(24 * 3600 * 1000, $this->GetTimerInterval($Iid));
+        $this->AssertRegularDelay($Iid);
         IPS_ApplyChanges($Iid);
-        $this->assertGreaterThan(24 * 3600 * 1000 - 5000, $this->GetTimerInterval($Iid));
+        $this->AssertRegularDelay($Iid);
+    }
+
+    public function testDelayFollowsIntervalAndDayEnd(): void
+    {
+        $Noon = strtotime('2026-12-10 12:00:00');
+        $DayEnd = strtotime('2026-12-10 23:55:00');
+        // Regulär: ein Intervall nach dem letzten Abruf, ein überfälliger Abruf nach der kleinsten Wartezeit.
+        $this->assertSame(3 * 3600, Timer::Delay($Noon, $Noon, 3 * 3600, 100));
+        $this->assertSame(3600, Timer::Delay($Noon, $Noon - 2 * 3600, 3 * 3600, 100));
+        $this->assertSame(Timer::MinDelay, Timer::Delay($Noon, 0, 3 * 3600, 100));
+        $this->assertSame(0, Timer::Delay($Noon, $Noon, 0, 100));
+        // Der Abruf zum Tageswechsel liegt vor dem regulären Abruf.
+        $this->assertSame(55 * 60 + 100, Timer::Delay($DayEnd - 55 * 60, $DayEnd - 55 * 60, 3 * 3600, 100));
+        $this->assertSame($DayEnd + 255 - $Noon, Timer::Delay($Noon, $Noon, 24 * 3600, 255));
+        // Im Zeitfenster ohne Abruf zum Tageswechsel: gleich nachholen.
+        $this->assertSame(Timer::MinDelay, Timer::Delay($DayEnd + 200, $DayEnd - 60, 3 * 3600, 100));
+        // Nach dem Abruf zum Tageswechsel gilt wieder das Intervall bzw. der Tageswechsel des Folgetags, kein zweiter Abruf im Zeitfenster.
+        $this->assertSame(3 * 3600, Timer::Delay($DayEnd + 100, $DayEnd + 100, 3 * 3600, 250));
+        $this->assertSame(24 * 3600 - 100 + 250, Timer::Delay($DayEnd + 100, $DayEnd + 100, 48 * 3600, 250));
     }
 
     public function testNewVariablesAreNotLoggedByDefault(): void
@@ -267,7 +287,7 @@ class ModuleStoreHistoryTest extends TestCase
         }
         // Vierter Fehler in Folge: bis zum regulären Intervall aufgeben, danach beginnt die Zählung neu.
         $this->assertFalse(MSH_Update($Iid));
-        $this->assertSame(24 * 3600 * 1000, $this->GetTimerInterval($Iid));
+        $this->AssertRegularDelay($Iid);
         $this->assertFalse(MSH_Update($Iid));
         $this->assertSame(30000, $this->GetTimerInterval($Iid));
         $Output = ob_get_clean();
@@ -297,7 +317,7 @@ class ModuleStoreHistoryTest extends TestCase
         $Output = ob_get_clean();
         $this->assertStringContainsString('Some Accounts do not exist', $Output);
         $this->assertSame(10, $this->Value($Iid, 'a_b_Total'));
-        $this->assertSame(24 * 3600 * 1000, $this->GetTimerInterval($Iid));
+        $this->AssertRegularDelay($Iid);
     }
 
     public function testTokenIsNeverSentToDebugOrOutput(): void
@@ -523,6 +543,18 @@ class ModuleStoreHistoryTest extends TestCase
     private function Value(int $Iid, string $Ident): mixed
     {
         return GetValue(IPS_GetObjectIDByIdent($Ident, $Iid));
+    }
+
+    /**
+     * Prüft, dass der Timer auf den nächsten regulären Abruf steht: ein Intervall nach jetzt,
+     * spätestens der Abruf zum Tageswechsel mit seiner zufälligen Verzögerung.
+     */
+    private function AssertRegularDelay(int $Iid, int $Hours = 3): void
+    {
+        $Now = time();
+        $Timer = $this->GetTimerInterval($Iid);
+        $this->assertGreaterThanOrEqual((Timer::Delay($Now, $Now, $Hours * 3600, 0) - 5) * 1000, $Timer);
+        $this->assertLessThanOrEqual(Timer::Delay($Now, $Now, $Hours * 3600, Timer::DayEndMaxOffset) * 1000, $Timer);
     }
 
     private function GetTimerInterval(int $Iid): int

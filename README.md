@@ -85,6 +85,12 @@ Fragt die Downloadzahlen aller Module eines Accounts ab, schreibt sie in Statusv
 
 ### 2. Changelog
 
+**Version 1.01:**  
+- Abrufintervall im Standard 3 Stunden statt 24 (gilt für neue Instanzen)  
+- Zusätzlicher Abruf kurz vor Mitternacht (23:55 bis 23:57 Uhr), damit das Archiv den letzten Stand des Tages erhält  
+- Kachel: Ein Klick auf einen Tag des Verlaufs zeigt in der Rangliste die Downloads dieses Tages  
+- Kachel: Neuer Zeitraum „Gestern“  
+
 **Version 1.00:**  
 - Erstes Release  
 

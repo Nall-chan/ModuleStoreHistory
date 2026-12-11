@@ -11,7 +11,7 @@ declare(strict_types=1);
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
  *
- * @version       1.00
+ * @version       1.01
  */
 
 namespace ModuleStoreHistory;
@@ -56,6 +56,38 @@ class Timer
     public const MaxRetries = 3;
     /** Kleinste Wartezeit in Sekunden bis zu einem fälligen Abruf. */
     public const MinDelay = 5;
+    /** Uhrzeit des Abrufs zum Tageswechsel: Er liefert den letzten Stand des Tages für das Archiv. */
+    public const DayEndTime = '23:55';
+    /**
+     * Größte zufällige Verzögerung in Sekunden nach DayEndTime. Sie verteilt die Abrufe aller Installationen.
+     * Bis Mitternacht bleibt Zeit für alle Wiederholungen: 120 s + 4 Versuche je 15 s (StoreClient::Timeout) + 3 Pausen je 30 s = 270 s.
+     */
+    public const DayEndMaxOffset = 120;
+
+    /**
+     * Berechnet die Wartezeit bis zum nächsten Abruf: ein Intervall nach dem letzten Abruf,
+     * spätestens aber zum Abruf zum Tageswechsel (DayEndTime + Offset).
+     *
+     * @param int $Now        Aktuelle Zeit (Unix-Zeit)
+     * @param int $LastUpdate Zeit des letzten Abrufs (Unix-Zeit, 0 = noch keiner)
+     * @param int $Interval   Intervall in Sekunden, 0 = kein automatischer Abruf
+     * @param int $Offset     Verzögerung des Abrufs zum Tageswechsel in Sekunden
+     *
+     * @return int Wartezeit in Sekunden, 0 = kein Abruf.
+     */
+    public static function Delay(int $Now, int $LastUpdate, int $Interval, int $Offset): int
+    {
+        if ($Interval <= 0) {
+            return 0;
+        }
+        $DayEnd = strtotime('today ' . self::DayEndTime, $Now);
+        if ($LastUpdate >= $DayEnd) {
+            // Der Abruf zum Tageswechsel ist für heute erledigt.
+            $DayEnd = strtotime('tomorrow ' . self::DayEndTime, $Now);
+        }
+        $Due = min($LastUpdate + $Interval, $DayEnd + $Offset) - $Now;
+        return min($Interval, max(self::MinDelay, $Due));
+    }
 }
 
 /**
@@ -94,7 +126,7 @@ class Tile
 
     /** Englische Texte der Kachel (Schlüssel für translate() der Visu und Rückfall ohne Visu). */
     public const TextKeys = [
-        'Today', '7 days', '30 days', '30 days (Store)', 'Total', 'Downloads per day', 'All modules', 'No data yet.'
+        'Today', 'Yesterday', '7 days', '30 days', '30 days (Store)', 'Total', 'Downloads per day', 'All modules', 'No data yet.'
     ];
 }
 

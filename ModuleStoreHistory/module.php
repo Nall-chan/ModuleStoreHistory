@@ -11,7 +11,7 @@ declare(strict_types=1);
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
  *
- * @version       1.00
+ * @version       1.01
  */
 require_once __DIR__ . '/../libs/ModuleStoreHistoryTraits.php';  // Konstanten, Store-Client und Helper
 
@@ -51,7 +51,7 @@ class ModuleStoreHistory extends IPSModuleStrict
         parent::Create();
         $this->RegisterPropertyString(Property::Token, '');
         $this->RegisterPropertyString(Property::Account, '');
-        $this->RegisterPropertyInteger(Property::Interval, 24);
+        $this->RegisterPropertyInteger(Property::Interval, 3);
         $this->RegisterPropertyBoolean(Property::MonthlyVariables, false);
         $this->RegisterPropertyBoolean(Property::AutoLogging, false);
         $this->RegisterAttributeString(Attribute::Modules, '[]');
@@ -187,7 +187,7 @@ class ModuleStoreHistory extends IPSModuleStrict
         $this->WriteStatistics($Modules);
         $this->WriteAttributeInteger(Attribute::LastUpdate, time());
         $this->SetStatus(IS_ACTIVE);
-        $this->SetTimerInterval(Timer::Update, $this->ReadPropertyInteger(Property::Interval) * 3600 * 1000);
+        $this->StartTimer();
         $this->PushTile();
         return true;
     }
@@ -395,7 +395,8 @@ class ModuleStoreHistory extends IPSModuleStrict
      */
     private function HandleError(StoreException $Exception): bool
     {
-        $Interval = $this->ReadPropertyInteger(Property::Interval) * 3600 * 1000;
+        // Nächster regulärer Abruf: Der fehlgeschlagene Versuch zählt dafür wie ein Abruf.
+        $Interval = $this->GetDelay(time()) * 1000;
         switch ($Exception->getCode()) {
             case StoreException::Unauthorized:
                 // Nicht endlos wiederholen: Der Nutzer muss ein neues Token eintragen.
@@ -425,18 +426,25 @@ class ModuleStoreHistory extends IPSModuleStrict
     }
 
     /**
-     * Startet den Timer so, dass der nächste Abruf ein Intervall nach dem letzten erfolgreichen Abruf erfolgt.
-     * Damit bleibt der Rhythmus über Neustarts von Symcon erhalten; ein überfälliger Abruf wird nachgeholt.
+     * Startet den Timer so, dass der nächste Abruf ein Intervall nach dem letzten erfolgreichen Abruf erfolgt,
+     * spätestens aber zum Tageswechsel. Damit bleibt der Rhythmus über Neustarts von Symcon erhalten;
+     * ein überfälliger Abruf wird nachgeholt.
      */
     private function StartTimer(): void
     {
-        $Interval = $this->ReadPropertyInteger(Property::Interval) * 3600;
-        if ($Interval <= 0) {
-            $this->SetTimerInterval(Timer::Update, 0);
-            return;
-        }
-        $Due = $this->ReadAttributeInteger(Attribute::LastUpdate) + $Interval - time();
-        $this->SetTimerInterval(Timer::Update, min($Interval, max(Timer::MinDelay, $Due)) * 1000);
+        $this->SetTimerInterval(Timer::Update, $this->GetDelay($this->ReadAttributeInteger(Attribute::LastUpdate)) * 1000);
+    }
+
+    /**
+     * Liefert die Wartezeit bis zum nächsten Abruf. Der Abruf zum Tageswechsel wird um zufällige Sekunden verzögert.
+     *
+     * @param int $LastUpdate Zeit des letzten Abrufs bzw. Versuchs (Unix-Zeit)
+     *
+     * @return int Wartezeit in Sekunden, 0 = kein automatischer Abruf.
+     */
+    private function GetDelay(int $LastUpdate): int
+    {
+        return Timer::Delay(time(), $LastUpdate, $this->ReadPropertyInteger(Property::Interval) * 3600, random_int(0, Timer::DayEndMaxOffset));
     }
 
     /**
