@@ -116,10 +116,12 @@
     if (size === 'mini') {
       return '<div class="big">' + esc(num(sum)) + '</div><div class="label">' + esc(current.label()) + '</div>';
     }
+    // Auswahl als Chip-Gruppe (.seg) links in der ersten Zeile. Ein gewählter Tag steht als eigene Gruppe daneben.
+    // Kleine Kachel: Nur der gewählte Zeitraum passt in die Zeile, ein Tipp wechselt zum nächsten.
     const chips = size === 'wide'
-      ? modes().map(m => '<button class="chip' + (picked < 0 && m.id === current.id ? ' on' : '') + '" data-mode="' + m.id + '">' + esc(m.label()) + '</button>').join('') +
-        (picked >= 0 ? '<button class="chip on" data-mode="' + current.id + '">' + esc(day(data.days[picked])) + ' ✕</button>' : '')
-      : '<button class="chip on" data-next="1">' + esc(current.label()) + '</button>';
+      ? '<div class="seg">' + modes().map(m => '<button' + (picked < 0 && m.id === current.id ? ' class="on"' : '') + ' data-mode="' + m.id + '">' + esc(m.label()) + '</button>').join('') + '</div>' +
+        (picked >= 0 ? '<div class="seg"><button class="on" data-mode="' + current.id + '">' + esc(day(data.days[picked])) + ' ✕</button></div>' : '')
+      : '<div class="seg"><button class="on" data-next="1">' + esc(current.label()) + '</button></div>';
     const max = Math.max(1, ranked.length ? ranked[0].v : 1);
     const rows = ranked.map((r, i) => '<div class="row' + (r.m.name === selected ? ' sel' : '') + '" data-name="' + esc(r.m.name) + '"><i style="width:' + (100 * r.v / max).toFixed(1) +
       '%"></i><span class="rank">' + (i + 1) + '</span><span class="name">' + esc(r.m.name) + '</span><span class="val">' + esc(num(r.v)) + '</span></div>').join('');
@@ -169,7 +171,10 @@
     }
   } catch (e) { /* ohne Angabe: kein Titel */ }
 
-  // Größenstufe nach der Größe der Kachel; neu gezeichnet wird nur beim Wechsel der Stufe
+  // Größenstufe nach der Größe der Kachel; neu gezeichnet wird nur beim Wechsel der Stufe.
+  // Abweichung von den Standardschwellen (wide ab 560 × 300, full ab 880 × 520): wide gilt schon ab 460 × 360, weil die
+  // Rangliste wenig Breite braucht, Verlauf und Rangliste übereinander aber mehr Höhe. Eine Stufe full gibt es nicht,
+  // maximiert zeigt die Kachel denselben Aufbau mit mehr Platz für die Rangliste.
   const stage = (w, h) => (w < 250 || h < 160) ? 'mini' : (w >= 460 && h >= 360) ? 'wide' : 'compact';
   new ResizeObserver(() => {
     const s = stage(window.innerWidth, window.innerHeight);

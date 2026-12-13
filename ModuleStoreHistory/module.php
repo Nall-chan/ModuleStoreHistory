@@ -11,7 +11,7 @@ declare(strict_types=1);
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
  *
- * @version       1.01
+ * @version       1.02
  */
 require_once __DIR__ . '/../libs/ModuleStoreHistoryTraits.php';  // Konstanten, Store-Client und Helper
 

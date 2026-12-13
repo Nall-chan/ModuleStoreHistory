@@ -21,8 +21,12 @@ body { box-sizing: border-box; padding-top: var(--title-space, 0px); font: 14px/
 
 /* Kopfzeile: Auswahl des Zeitraums und Summe, rechts Platz für den Maximieren-Pfeil der Visu */
 .head { flex: none; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding-right: var(--corner); }
-.chip { border: 0; font: inherit; font-size: 12px; color: inherit; padding: 3px 10px; border-radius: 999px; background: var(--surface); cursor: pointer; white-space: nowrap; }
-.chip.on { background: var(--accent); color: var(--on-accent); }
+button { border: 0; background: none; font: inherit; color: inherit; cursor: pointer; }
+/* Auswahl-Chips: Pill-Gruppe, aktiver Chip gefüllt. Die Gruppe bleibt einzeilig und scrollt seitlich. */
+.seg { display: inline-flex; flex: 0 1 auto; min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; border-radius: 999px; background: var(--surface); padding: 3px; gap: 2px; }
+.seg button { flex: none; padding: 3px 10px; border-radius: 999px; font-size: 12.5px; white-space: nowrap; }
+.seg button.on { background: var(--accent); color: var(--on-accent); }
+.seg button:hover:not(.on) { background: var(--line); }
 .sum { margin-left: auto; font-size: 13px; color: var(--muted); white-space: nowrap; }
 .sum b { font-weight: 500; color: var(--text); }
 
@@ -40,10 +44,10 @@ body { box-sizing: border-box; padding-top: var(--title-space, 0px); font: 14px/
 .chart rect.zero.sel { fill: var(--chart); }
 .chart .axis { flex: none; display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
 
-/* Rangliste */
+/* Rangliste: Die Zeile ist als Balken hinterlegt (Füllung --chart mit geringer Deckkraft), der Wert steht rechts. */
 .list { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; gap: 3px; }
-.row { position: relative; flex: none; display: flex; align-items: center; gap: 8px; min-height: 26px; padding: 2px 8px; border-radius: 8px; background: var(--surface); font-size: 13px; cursor: pointer; overflow: hidden; }
-.row i { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--chart) 28%, transparent); pointer-events: none; }
+.row { position: relative; flex: none; display: flex; align-items: center; gap: 8px; min-height: 26px; padding: 2px 8px; border-radius: 10px; background: var(--surface); font-size: 13px; cursor: pointer; overflow: hidden; }
+.row i { position: absolute; left: 0; top: 0; bottom: 0; background: color-mix(in srgb, var(--chart) 22%, transparent); pointer-events: none; }
 .row span { position: relative; }
 .row .rank { flex: none; width: 1.6em; text-align: right; color: var(--muted); font-size: 12px; }
 .row .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -53,6 +57,8 @@ body { box-sizing: border-box; padding-top: var(--title-space, 0px); font: 14px/
 /* 3×2: kleinere Schrift */
 .size-compact { gap: 6px; padding: 6px 10px 10px; }
 .size-compact .row { min-height: 22px; font-size: 12px; }
+.size-compact .seg { padding: 2px; }
+.size-compact .seg button { padding: 2px 9px; font-size: 12px; }
 .size-compact .row .rank { display: none; }
 
 /* 1×1: nur Summe und Zeitraum, ein Tipp wechselt den Zeitraum */
