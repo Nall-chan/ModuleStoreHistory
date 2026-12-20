@@ -411,6 +411,20 @@ class ModuleStoreHistoryTest extends TestCase
         }
     }
 
+    public function testTileBlocksPinchZoomInApp(): void
+    {
+        // Symcon-App (Android) zoomt die Kachel sonst mit zwei Fingern und verschiebt den Ausschnitt
+        $Dir = __DIR__ . '/../ModuleStoreHistory/';
+        $this->assertStringContainsString('user-scalable=no', file_get_contents($Dir . 'tile.html'));
+        $this->assertStringContainsString('touch-action: pan-x pan-y', file_get_contents($Dir . 'tile.css'));
+        $Js = file_get_contents($Dir . 'tile.js');
+        $this->assertStringContainsString("addEventListener('touchmove', blockPinch, { passive: false, capture: true })", $Js);
+        $this->assertStringContainsString('e.touches.length > 1', $Js);
+        // Der Inhalt folgt einem verschobenen Ausschnitt (visualViewport)
+        $this->assertStringContainsString("vv.addEventListener('scroll', follow)", $Js);
+        $this->assertStringContainsString("vv.addEventListener('resize', follow)", $Js);
+    }
+
     public function testKernelVisualizationConstantsAreNotUsedDirectly(): void
     {
         // Vor Symcon 9.1 fehlen diese Konstanten: nur per defined('…') abfragen, nie direkt verwenden.

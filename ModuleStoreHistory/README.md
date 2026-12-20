@@ -116,7 +116,7 @@ Die Instanz hat eine eigene Kachel. Ob sie oder die Liste der Statusvariablen er
 
 - **Zeitraum:** „Heute“, „Gestern“, „7 Tage“ und „30 Tage“ zeigen die Downloads aus dem Archiv und erscheinen nur, wenn die Variablen „Downloads gesamt“ archiviert werden. „30 Tage (Store)“ zeigt den Wert des Module Store und erscheint nur mit der Einstellung „Variablen für die Downloads der letzten 30 Tage anlegen“. „Gesamt“ zeigt die Downloads insgesamt.  
 - **Rangliste:** alle Module, sortiert nach den Downloads im gewählten Zeitraum, oben rechts die Summe.  
-- **Verlauf:** Downloads je Tag der letzten 30 Tage aus dem Archiv (ab der Kachelgröße 5 × 4 und maximiert). Ein Klick auf ein Modul der Rangliste zeigt nur dessen Verlauf, ein weiterer Klick wieder alle Module. Ein Klick auf einen Tag des Verlaufs zeigt in der Rangliste die Downloads dieses Tages, ein weiterer Klick auf den Tag oder auf einen Zeitraum hebt die Auswahl auf.  
+- **Verlauf:** Downloads je Tag der letzten 30 Tage aus dem Archiv (ab der Kachelgröße 5 × 4 und maximiert; bei breiten, flachen Kacheln wie maximiert am Handy im Querformat neben der Rangliste). Ein Klick auf ein Modul der Rangliste zeigt nur dessen Verlauf, ein weiterer Klick wieder alle Module. Ein Klick auf einen Tag des Verlaufs zeigt in der Rangliste die Downloads dieses Tages, ein weiterer Klick auf den Tag oder auf einen Zeitraum hebt die Auswahl auf.  
 - In kleinen Kacheln wechselt ein Klick auf den Zeitraum zum nächsten. Die Kachel 1 × 1 zeigt nur die Summe.  
 
 |               Maximiert               |                    7 × 4                    |

@@ -17,6 +17,20 @@
     }
   } catch (e) { /* ohne Zugriff auf das iframe: nichts tun */ }
 
+  // Symcon-App (Android): Die App vergrößert die Kachel sonst mit zwei Fingern und verschiebt den Ausschnitt.
+  // Nur Gesten mit mehr als einem Finger abfangen, damit Scrollen und Tippen erhalten bleiben.
+  const blockPinch = e => { if (e.touches && e.touches.length > 1) e.preventDefault(); };
+  document.addEventListener('touchstart', blockPinch, { passive: false, capture: true });
+  document.addEventListener('touchmove', blockPinch, { passive: false, capture: true });
+  // Symcon-App (Android): Teils zeigt die App nur einen Ausschnitt der Kachel und lässt ihn mit dem Finger verschieben
+  // (visualViewport kleiner als das Fenster, offsetTop > 0). Der Inhalt folgt dem Ausschnitt.
+  const vv = window.visualViewport;
+  if (vv) {
+    const follow = () => { document.body.style.transform = (vv.offsetLeft || vv.offsetTop) ? 'translate(' + vv.offsetLeft + 'px,' + vv.offsetTop + 'px)' : ''; };
+    vv.addEventListener('scroll', follow);
+    vv.addEventListener('resize', follow);
+  }
+
   const cfg = window.MSH_CONFIG || { data: {}, texts: {} };
   const app = document.getElementById('app');
   const storeKey = 'msh-mode-' + (cfg.instance || 0);
@@ -133,7 +147,7 @@
     // Scrollposition der Rangliste beim Neuzeichnen erhalten
     const list = app.querySelector('.list');
     const scroll = list ? list.scrollTop : 0;
-    app.className = 'app size-' + size;
+    app.className = 'app size-' + size + (side() ? ' side' : '');
     let html;
     try {
       html = render();
@@ -175,12 +189,17 @@
   // Abweichung von den Standardschwellen (wide ab 560 × 300, full ab 880 × 520): wide gilt schon ab 460 × 360, weil die
   // Rangliste wenig Breite braucht, Verlauf und Rangliste übereinander aber mehr Höhe. Eine Stufe full gibt es nicht,
   // maximiert zeigt die Kachel denselben Aufbau mit mehr Platz für die Rangliste.
-  const stage = (w, h) => (w < 250 || h < 160) ? 'mini' : (w >= 460 && h >= 360) ? 'wide' : 'compact';
+  // Breit und flach (ab 560 × 200, z.B. maximiert am Handy im Querformat) gilt ebenfalls wide; Verlauf und Rangliste
+  // stehen dann nebeneinander (Klasse side), weil die Höhe für beide übereinander nicht reicht.
+  const stage = (w, h) => (w < 250 || h < 160) ? 'mini' : ((w >= 460 && h >= 360) || (w >= 560 && h >= 200)) ? 'wide' : 'compact';
+  const side = () => size === 'wide' && window.innerHeight < 360;
   new ResizeObserver(() => {
     const s = stage(window.innerWidth, window.innerHeight);
     if (s !== size) {
       size = s;
       if (ready) draw();
+    } else if (ready) {
+      app.classList.toggle('side', side());
     }
   }).observe(document.documentElement);
 

@@ -85,6 +85,10 @@ Fragt die Downloadzahlen aller Module eines Accounts ab, schreibt sie in Statusv
 
 ### 2. Changelog
 
+**Version 1.03:**
+- Kachel: In der Symcon-App lässt sich die Kachel nicht mehr mit zwei Fingern vergrößern und verschieben
+- Kachel: Breite, flache Kacheln (z. B. maximiert am Handy im Querformat) zeigen den Verlauf neben der Rangliste
+
 **Version 1.02:**  
 - Kachel: Die Auswahl des Zeitraums ist eine zusammenhängende Gruppe von Schaltflächen (einheitliches Aussehen der Kacheln)  
 

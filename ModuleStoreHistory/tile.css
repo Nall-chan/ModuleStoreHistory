@@ -14,6 +14,8 @@
   --corner: 34px;
 }
 html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
+/* Symcon-App (Android): kein Zoom mit zwei Fingern, Scrollen bleibt erlaubt */
+html, body { touch-action: pan-x pan-y; }
 body { box-sizing: border-box; padding-top: var(--title-space, 0px); font: 14px/1.35 Poppins, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: var(--text); }
 * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .app { height: 100%; display: flex; flex-direction: column; gap: 8px; padding: 8px 12px 12px; }
@@ -53,6 +55,11 @@ button { border: 0; background: none; font: inherit; color: inherit; cursor: poi
 .row .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .row .val { flex: none; white-space: nowrap; }
 .row.sel { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+/* Breit und flach (z.B. maximiert am Handy im Querformat): Verlauf links, Rangliste rechts */
+.side { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto minmax(0, 1fr); }
+.side .head, .side .empty, .side .head + .list { grid-column: 1 / -1; }
+.side .chart { max-height: none; min-height: 0; }
 
 /* 3×2: kleinere Schrift */
 .size-compact { gap: 6px; padding: 6px 10px 10px; }
