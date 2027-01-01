@@ -11,7 +11,7 @@ declare(strict_types=1);
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
  *
- * @version       1.02
+ * @version       1.04
  */
 require_once __DIR__ . '/../libs/ModuleStoreHistoryTraits.php';  // Konstanten, Store-Client und Helper
 
@@ -34,11 +34,15 @@ use ModuleStoreHistory\Variables;
  * @property int $Retries Anzahl der kurzfristigen Wiederholungen nach einem Verbindungsabbruch
  *
  * @method bool SendDebug(string $Message, mixed $Data, int $Format)
+ * @method bool IsReplicationStandby()
+ * @method int FindIDForIdent(string $Ident)
  */
 class ModuleStoreHistory extends IPSModuleStrict
 {
     use \ModuleStoreHistory\BufferHelper;
     use \ModuleStoreHistory\DebugHelper;
+    use \ModuleStoreHistory\ReplicationStandby;
+    use \ModuleStoreHistory\VariableHelper;
 
     /** Flags für JSON, das in eine Script-Umgebung der Kachel eingebettet wird. */
     private const TileJsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES;
@@ -113,6 +117,14 @@ class ModuleStoreHistory extends IPSModuleStrict
 
         $this->Retries = 0;
 
+        if ($this->IsReplicationStandby()) {
+            // Slave einer Replikation: kein Abruf und keine Änderung an Variablen, beides kommt vom Master.
+            // Beim Befördern ruft Symcon ApplyChanges für Instanzen im Status 106 auf. Ohne Token bleibt die Instanz inaktiv.
+            // Der Timer bleibt unverändert: Symcon führt ihn nicht aus, solange das System Slave ist.
+            $this->SetStatus($this->ReadPropertyString(Property::Token) === '' ? IS_INACTIVE : Status::Standby);
+            return;
+        }
+
         // Darstellung der vorhandenen Variablen pflegen. Angelegt werden Variablen nur beim Abruf (WriteStatistic):
         // Erst dort steht ihr Wert fest, und die Archivierung darf erst nach dem ersten Wert beginnen.
         $WithMonthly = $this->ReadPropertyBoolean(Property::MonthlyVariables);
@@ -153,9 +165,8 @@ class ModuleStoreHistory extends IPSModuleStrict
         switch ($Message) {
             case IPS_KERNELSTARTED:
                 $this->UnregisterMessage(0, IPS_KERNELSTARTED);
-                if ($this->ReadPropertyString(Property::Token) !== '') {
-                    $this->StartTimer();
-                }
+                // Startet den Timer bzw. erkennt den StandBy einer Replikation.
+                $this->ApplyChanges();
                 break;
         }
     }
@@ -170,6 +181,9 @@ class ModuleStoreHistory extends IPSModuleStrict
      */
     public function Update(): bool
     {
+        if (!$this->CheckStandby()) {
+            return false;
+        }
         // Ein mitkopiertes 'Bearer ' vor dem Token entfernen.
         $Token = trim(preg_replace('/^\s*Bearer\s+/i', '', $this->ReadPropertyString(Property::Token)));
         if ($Token === '') {
@@ -180,7 +194,11 @@ class ModuleStoreHistory extends IPSModuleStrict
         try {
             $Modules = StoreClient::RequestModules($Token, $Account, $this->GetLanguage());
         } catch (StoreException $Exception) {
-            return $this->HandleError($Exception);
+            return $this->CheckStandby() && $this->HandleError($Exception);
+        }
+        if (!$this->CheckStandby()) {
+            // Während der Anfrage zurückgestuft: nichts mehr schreiben.
+            return false;
         }
         $this->SendDebug('Modules', $Modules, 0);
         $this->Retries = 0;
@@ -198,10 +216,13 @@ class ModuleStoreHistory extends IPSModuleStrict
      * Die Variablen 'Downloads gesamt' erhalten die Aggregation Zähler, alle anderen die Standard-Aggregation.
      * Bereits archivierte Variablen bleiben unverändert.
      *
-     * @return bool True bei Erfolg, false wenn kein Archiv vorhanden ist.
+     * @return bool True bei Erfolg, false wenn kein Archiv vorhanden ist oder das System im StandBy ist.
      */
     public function EnableLogging(): bool
     {
+        if (!$this->CheckStandby()) {
+            return false;
+        }
         if ($this->GetArchiveID() === 0) {
             echo $this->Translate('No archive instance found.') . PHP_EOL;
             return false;
@@ -212,8 +233,8 @@ class ModuleStoreHistory extends IPSModuleStrict
             $Idents[Variables::Ident((string) $Bundle, Variables::Monthly)] = false;
         }
         foreach ($Idents as $Ident => $IsCounter) {
-            $VariableID = @$this->GetIDForIdent((string) $Ident);
-            if ($VariableID === false) {
+            $VariableID = $this->FindIDForIdent((string) $Ident);
+            if ($VariableID === 0) {
                 continue;
             }
             $this->EnableVariableLogging($VariableID, $IsCounter);
@@ -222,6 +243,20 @@ class ModuleStoreHistory extends IPSModuleStrict
     }
 
     //################# PRIVATE
+
+    /**
+     * Prüft vor dem Abruf und vor dem Schreiben, ob dieses System arbeiten darf, und meldet dem Aufrufer, wenn nicht.
+     *
+     * @return bool false auf dem Slave einer Replikation im StandBy
+     */
+    private function CheckStandby(): bool
+    {
+        if ($this->IsReplicationStandby()) {
+            echo $this->Translate('This system is in standby, nothing is changed.') . PHP_EOL;
+            return false;
+        }
+        return true;
+    }
 
     /**
      * Sendet die aktuellen Daten an die Kachel.
@@ -247,8 +282,8 @@ class ModuleStoreHistory extends IPSModuleStrict
         $HasLogged = false;
         $Modules = [];
         foreach ($this->ReadModules() as $Bundle => $Name) {
-            $TotalID = @$this->GetIDForIdent(Variables::Ident((string) $Bundle, Variables::Total));
-            if ($TotalID === false) {
+            $TotalID = $this->FindIDForIdent(Variables::Ident((string) $Bundle, Variables::Total));
+            if ($TotalID === 0) {
                 continue;
             }
             $Rows = [];
@@ -262,7 +297,7 @@ class ModuleStoreHistory extends IPSModuleStrict
                 }
             }
             $Monthly = null;
-            if ($WithMonthly && (@$this->GetIDForIdent(Variables::Ident((string) $Bundle, Variables::Monthly)) !== false)) {
+            if ($WithMonthly && ($this->FindIDForIdent(Variables::Ident((string) $Bundle, Variables::Monthly)) > 0)) {
                 $Monthly = $this->GetValue(Variables::Ident((string) $Bundle, Variables::Monthly));
             }
             $Modules[] = [
@@ -331,13 +366,13 @@ class ModuleStoreHistory extends IPSModuleStrict
      */
     private function WriteStatistic(string $Ident, string $Name, int $Position, bool $IsCounter, int $Value): void
     {
-        $IsNew = @$this->GetIDForIdent($Ident) === false;
+        $IsNew = $this->FindIDForIdent($Ident) === 0;
         if ($IsNew) {
             $this->MaintainVariable($Ident, $Name, VARIABLETYPE_INTEGER, Variables::Presentation, $Position, true);
         }
         $this->SetValue($Ident, $Value);
         if ($IsNew && $this->ReadPropertyBoolean(Property::AutoLogging)) {
-            $this->EnableVariableLogging($this->GetIDForIdent($Ident), $IsCounter);
+            $this->EnableVariableLogging($this->FindIDForIdent($Ident), $IsCounter);
         }
     }
 
@@ -350,7 +385,7 @@ class ModuleStoreHistory extends IPSModuleStrict
      */
     private function RefreshStatistic(string $Ident, string $Name, int $Position): void
     {
-        if (@$this->GetIDForIdent($Ident) !== false) {
+        if ($this->FindIDForIdent($Ident) > 0) {
             $this->MaintainVariable($Ident, $Name, VARIABLETYPE_INTEGER, Variables::Presentation, $Position, true);
         }
     }

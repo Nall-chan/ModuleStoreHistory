@@ -5,6 +5,7 @@
             <file>LibraryTest.php</file>
             <file>StoreClientTest.php</file>
             <file>ModuleStoreHistoryTest.php</file>
+            <file>ReplicationTest.php</file>
         </testsuite>
     </testsuites>
     <source>

@@ -102,6 +102,11 @@
             "caption": "No MCP token configured."
         },
         {
+            "code": 106,
+            "icon": "inactive",
+            "caption": "Standby: this system is a slave and does not query the Module Store"
+        },
+        {
             "code": 201,
             "icon": "error",
             "caption": "The Module Store rejected the MCP token. Please enter a new token."

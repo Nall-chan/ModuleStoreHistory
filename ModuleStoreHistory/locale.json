@@ -24,6 +24,8 @@
             "The Module Store reported an error.": "Der Module Store meldet einen Fehler.",
             "The Module Store returned unexpected data.": "Der Module Store hat unerwartete Daten geliefert.",
             "No archive instance found.": "Keine Archiv-Instanz gefunden.",
+            "This system is in standby, nothing is changed.": "Dieses System ist im StandBy, es wird nichts geändert.",
+            "Standby: this system is a slave and does not query the Module Store": "StandBy: Dieses System ist Slave und fragt den Module Store nicht ab",
             "Invalid Ident": "Ungültiger Ident",
             "Today": "Heute",
             "Yesterday": "Gestern",

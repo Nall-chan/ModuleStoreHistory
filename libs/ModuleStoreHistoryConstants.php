@@ -11,7 +11,7 @@ declare(strict_types=1);
  * @copyright     2026 Michael Tröger
  * @license       Custom Non-Commercial Share-Alike License (see LICENSE)
  *
- * @version       1.02
+ * @version       1.04
  */
 
 namespace ModuleStoreHistory;
@@ -91,10 +91,12 @@ class Timer
 }
 
 /**
- * Eigene Statuscodes der Instanz.
+ * Statuscodes der Instanz.
  */
 class Status
 {
+    /** StandBy, die Konstante IS_STANDBY gibt es nicht in jeder Symcon-Version. */
+    public const Standby = 106;
     /** Der Store hat das MCP-Token abgelehnt. */
     public const TokenRejected = 201;
 }
